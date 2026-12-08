@@ -7,15 +7,33 @@ import { profile } from '../data/profile';
 import { fadeUp, stagger, viewport } from '../components/motion';
 
 /**
- * Where messages are sent:
+ * Where messages are sent (first match wins):
  *  - VITE_CONTACT_ENDPOINT, if set (e.g. your hosted Express API: https://api.example.com/api/contact)
+ *  - VITE_WEB3FORMS_KEY, if set → Web3Forms relay (free; the access key is public by design)
  *  - local development → the Express API in /server (proxied at /api/contact)
- *  - static hosting (GitHub Pages) → FormSubmit relay, which emails the message to you
+ *  - otherwise → FormSubmit relay (needs a one-time activation email)
  */
-const ENDPOINT =
-  import.meta.env.VITE_CONTACT_ENDPOINT ||
-  (import.meta.env.DEV ? '/api/contact' : `https://formsubmit.co/ajax/${profile.email}`);
-const IS_FORMSUBMIT = ENDPOINT.includes('formsubmit.co');
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
+const PROVIDER = import.meta.env.VITE_CONTACT_ENDPOINT ? 'api'
+  : WEB3FORMS_KEY ? 'web3forms'
+  : import.meta.env.DEV ? 'api'
+  : 'formsubmit';
+const ENDPOINT = {
+  api: import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact',
+  web3forms: 'https://api.web3forms.com/submit',
+  formsubmit: `https://formsubmit.co/ajax/${profile.email}`,
+}[PROVIDER];
+const TIMEOUT_MS = 15000;
+
+function buildPayload(v) {
+  const base = { name: v.name, email: v.email, subject: v.subject, message: v.message };
+  if (PROVIDER === 'web3forms') return { ...base, access_key: WEB3FORMS_KEY, subject: `[Portfolio] ${v.subject}`, from_name: 'Portfolio contact form', replyto: v.email, botcheck: v.website };
+  if (PROVIDER === 'formsubmit') return { ...base, _subject: `[Portfolio] ${v.subject}`, _template: 'table', _captcha: 'false', _honey: v.website };
+  return v;
+}
+
+const mailtoFor = (v) =>
+  `mailto:${profile.email}?subject=${encodeURIComponent(v.subject || 'Hello from your portfolio')}&body=${encodeURIComponent(`${v.message}\n\n— ${v.name}${v.email ? ` (${v.email})` : ''}`)}`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function validate(v) {
@@ -76,18 +94,31 @@ export default function ContactSection() {
     if (values.website) { setStatus({ state: 'success', message: 'Thank you — message received.' }); return; } // spam honeypot
 
     setStatus({ state: 'loading', message: '' });
-    const payload = IS_FORMSUBMIT
-      ? { name: values.name, email: values.email, subject: values.subject, message: values.message, _subject: `[Portfolio] ${values.subject}`, _template: 'table', _captcha: 'false', _honey: values.website }
-      : values;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(buildPayload(values)),
+        signal: controller.signal,
+      });
       const data = await res.json().catch(() => ({}));
       const ok = res.ok && (data.success === true || data.success === 'true');
       if (!ok) { if (data.errors) setErrors(data.errors); throw new Error(data.message || `Request failed (${res.status}).`); }
-      setStatus({ state: 'success', message: IS_FORMSUBMIT ? "Thank you — your message has been sent. I'll get back to you soon." : data.message });
+      setStatus({ state: 'success', message: PROVIDER === 'api' && data.message ? data.message : "Thank you — your message has been sent. I'll get back to you soon." });
       setValues(empty); setTouched({});
     } catch (err) {
-      setStatus({ state: 'error', message: err instanceof TypeError ? `The message couldn't be sent right now. Please email me directly at ${profile.email}.` : err.message });
+      const network = err?.name === 'AbortError' || err instanceof TypeError;
+      setStatus({
+        state: 'error',
+        message: network
+          ? "The message service isn't responding right now. Your message is still here, so you can send it by email instead:"
+          : `${err.message} You can also send it by email instead:`,
+        mailto: mailtoFor(values),
+      });
+    } finally {
+      clearTimeout(timer);
     }
   };
 
@@ -163,7 +194,12 @@ export default function ContactSection() {
                 <motion.p key={status.state + status.message} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                   className={`mt-6 flex items-start gap-3 rounded-2xl p-4 text-[14.5px] ${status.state === 'success' ? 'bg-mist text-forest' : 'bg-[#F6E9E7] text-[#9B3D3D]'}`}>
                   {status.state === 'success' ? <CircleCheck size={18} className="mt-0.5 shrink-0" /> : <TriangleAlert size={18} className="mt-0.5 shrink-0" />}
-                  <span>{status.message}</span>
+                  <span>
+                    {status.message}
+                    {status.mailto && (
+                      <> <a href={status.mailto} className="font-medium underline underline-offset-2">Email {profile.email}</a></>
+                    )}
+                  </span>
                 </motion.p>
               )}
             </AnimatePresence>
