@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2020',
       rollupOptions: {
         output: {
-          manualChunks: { react: ['react', 'react-dom', 'react-router-dom'], motion: ['framer-motion'] },
+          manualChunks: { react: ['react', 'react-dom'], motion: ['framer-motion'] },
         },
       },
     },

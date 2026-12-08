@@ -1,44 +1,35 @@
-# SENTINEL — Defend · Detect · Recover
+# Shyam Rajendra Wasankar — Premium Editorial Portfolio
 
 Personal portfolio of **Shyam Rajendra Wasankar**, Application Support & Maintenance Engineer (TCS · Grainger.com) and aspiring SRE & DevOps Engineer.
 
-A defensive-operations / SRE war-room themed portfolio built with **React + Vite + Tailwind CSS + Framer Motion**, plus a **Node.js / Express** contact API.
+An elegant, editorial-style SRE & DevOps portfolio (ivory, sage and forest green; DM Serif Display + Inter) built with **React + Vite + Tailwind CSS + Framer Motion**, plus a **Node.js / Express** contact API.
 
 ---
 
 ## ✨ Highlights
 
-- "Access granted" boot intro, radar perimeter monitor with sweep + blips, typing SITREP, targeting crosshair cursor, magnetic CTAs
-- Animated "Defense Posture" dashboard: streaming charts, counters, error-budget gauge, incident lifecycle. Simulated visuals are clearly labeled **Simulated**
-- Scroll-driven experience timeline with expandable responsibility modules
-- Keyboard-accessible skill explorer (tabs with arrow-key support)
-- Glowing DevOps roadmap with honest status labels (Practicing / Learning / Exploring)
-- Project "learning lab" cards with code-drawn visuals (no fake repo links)
-- Contact form with client + server validation, honeypot, rate limiting and SMTP email
-- Respects `prefers-reduced-motion`, has a skip link, semantic landmarks, ARIA states and visible focus rings
-- Lazy-loaded sections, particle canvas paused when the tab is hidden, and a mobile-first layout
+- Asymmetric editorial hero ("Build. Monitor. Scale.") with a curved arch image frame. It shows an SW monogram until a portrait is added.
+- Professional highlights, About + focus panel, Experience timeline, Technical Expertise cards, the "Monitor → Detect → Diagnose → Recover → Improve" reliability loop, project cards with status labels, learning roadmap, education, contact
+- Restrained Framer Motion reveals; respects `prefers-reduced-motion`
+- Contact form with client + server validation, honeypot spam protection, rate limiting (Express) and loading/success/error states
+- Accessible: semantic landmarks, skip link, keyboard-friendly menu, visible focus states
 
 ## 📁 Structure
 
 ```
 Porfolio/
-├── client/                 React frontend (Vite)
-│   ├── public/             favicon, robots.txt, resume PDF
+├── client/                    React + Vite + Tailwind frontend
+│   ├── public/                resume PDF, assets/ (portrait), favicon, og-image
 │   └── src/
-│       ├── animations/     shared Framer Motion variants
-│       ├── components/     Navbar, Footer, TiltCard, MagneticButton, Background, …
-│       ├── data/profile.js ← ALL site content lives here
-│       ├── hooks/          useCountUp, useTypewriter, useActiveSection, …
-│       ├── pages/          Home, NotFound
-│       ├── sections/       Hero, Dashboard, About, Experience, Skills, Journey, Projects, Education, Contact
-│       └── styles/         Tailwind + design tokens
-├── server/                 Express API
-│   ├── config/             env + nodemailer transport
-│   ├── controllers/        contactController
-│   ├── middleware/         validation, rate limiter, error handler
-│   ├── routes/             /api/contact, /api/health
-│   └── server.js
-└── scripts/generate-resume.mjs
+│       ├── components/        Navbar, Footer, SectionHeader, StatusLabel, Icon, BackToTop
+│       ├── sections/          HeroSection, StatsSection, AboutSection, ExperienceSection, SkillsSection,
+│       │                      ReliabilityProcess, ProjectsSection, LearningRoadmap, EducationSection, ContactSection
+│       ├── data/              profile, experience, skills, process, projects, roadmap, education
+│       ├── hooks/             useActiveSection, useCountUp
+│       └── styles/            Tailwind + editorial design tokens
+├── server/                    Express API (POST /api/contact): validation, sanitizing, rate limit, Nodemailer
+├── .github/workflows/         GitHub Pages deployment
+└── .env.example
 ```
 
 ## 🚀 Run locally
@@ -72,12 +63,21 @@ Credentials stay on the server only. Never put them in `client/`.
 
 ## ✏️ Editing content
 
-Everything (text, skills, roadmap status, projects, links) is in **`client/src/data/profile.js`**.
+All content lives in **`client/src/data/`**:
 
-- **Experience years** are calculated automatically from `CAREER_START` (October 2023).
-- **Roadmap status**: change `status` to `practicing`, `learning` or `exploring` as you progress.
-- **Projects**: when a lab is done, add its `github` / `demo` URLs. The buttons activate automatically.
-- **Resume**: replace `client/public/Shyam_Wasankar_Resume.pdf` with your own PDF (same file name), or regenerate the built-in version with `npm run resume`.
+| File | Contains |
+|------|----------|
+| `profile.js` | name, intro, links, highlights (self-reported figures), about text, `portrait` |
+| `experience.js` | roles and responsibilities |
+| `skills.js` | technical expertise categories (no percentages) |
+| `process.js` | the five-stage reliability loop (today vs. growing toward) |
+| `projects.js` | learning projects, `status`, optional `github` / `demo` URLs (leave `null` until real) |
+| `roadmap.js` | learning roadmap with `Practicing` / `Learning` / `Exploring` labels |
+| `education.js` | degree details |
+
+- **Years of experience** are computed from `CAREER_START` (October 2023), so they stay consistent with the employment dates.
+- **Resume:** replace `client/public/Shyam_Wasankar_Resume.pdf` with your own resume PDF, keeping the same file name.
+- **Portrait:** see `client/public/assets/README.txt`.
 
 ## 🏗️ Production build
 
