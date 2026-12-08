@@ -85,7 +85,6 @@ jobs:
       - name: Run Lighthouse (performance, accessibility, best practices, SEO)
         uses: treosh/lighthouse-ci-action@12.6.2
         with:
-          staticDistDir: ./dist
           configPath: ./.github/lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false
