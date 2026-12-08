@@ -2,7 +2,7 @@
  * Personal details & headline content.
  * Edit here — every section reads from these data files.
  */
-export const CAREER_START = new Date(2023, 9, 1); // October 2023 (TCS)
+export const CAREER_START = new Date(2024, 5, 1); // June 2024 (TCS)
 
 /** Years of experience computed from the real start date, rounded down to the nearest half year. */
 export function experienceYears(now = new Date()) {

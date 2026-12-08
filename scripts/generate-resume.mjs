@@ -32,13 +32,13 @@ doc.moveDown(0.4).fillColor(C.muted).fontSize(8.6)
 
 heading('Summary');
 doc.fillColor(C.ink).font('Helvetica').fontSize(9.8).text(
-  'Application Support & Maintenance Engineer at Tata Consultancy Services supporting the Grainger.com enterprise e-commerce platform since October 2023. Focused on production monitoring, incident management, observability and service restoration across distributed application environments, and actively building skills in Linux, Docker, Kubernetes, AWS and CI/CD on the path to Site Reliability Engineering and DevOps.',
+  'Application Support & Maintenance Engineer at Tata Consultancy Services supporting the Grainger.com enterprise e-commerce platform since June 2024. Focused on production monitoring, incident management, observability and service restoration across distributed application environments, and actively building skills in Linux, Docker, Kubernetes, AWS and CI/CD on the path to Site Reliability Engineering and DevOps.',
   { lineGap: 1.5 },
 );
 
 heading('Experience');
 doc.fillColor(C.ink).font('Helvetica-Bold').fontSize(11).text('Application Support & Maintenance Engineer', { continued: true })
-  .font('Helvetica').fillColor(C.muted).fontSize(9.5).text('   October 2023 – Present', { align: 'right' });
+  .font('Helvetica').fillColor(C.muted).fontSize(9.5).text('   June 2024 – Present', { align: 'right' });
 doc.fillColor(C.accent).font('Helvetica').fontSize(10).text('Tata Consultancy Services (TCS)  ·  Client: Grainger.com – Enterprise E-commerce Platform');
 doc.moveDown(0.4);
 [

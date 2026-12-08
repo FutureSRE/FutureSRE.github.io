@@ -2,7 +2,7 @@ export const experience = [
   {
     company: 'Tata Consultancy Services (TCS)',
     role: 'Application Support & Maintenance Engineer',
-    period: 'October 2023 – Present',
+    period: 'June 2024 – Present',
     client: 'Grainger.com – Enterprise E-commerce Platform',
     location: 'Maharashtra, India',
     current: true,

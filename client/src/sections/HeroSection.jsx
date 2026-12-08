@@ -57,7 +57,7 @@ function Composition() {
               S<em className="text-[#C9D3C6]">W</em>
             </motion.span>
             <div className="absolute inset-x-0 bottom-7 flex items-center justify-between px-7 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ivory/60">
-              <span>Shyam Wasankar</span><span>Est. 2023</span>
+              <span>Shyam Wasankar</span><span>Est. 2024</span>
             </div>
           </>
         )}

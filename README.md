@@ -75,7 +75,7 @@ All content lives in **`client/src/data/`**:
 | `roadmap.js` | learning roadmap with `Practicing` / `Learning` / `Exploring` labels |
 | `education.js` | degree details |
 
-- **Years of experience** are computed from `CAREER_START` (October 2023), so they stay consistent with the employment dates.
+- **Years of experience** are computed from `CAREER_START` (June 2024), so they stay consistent with the employment dates.
 - **Resume:** replace `client/public/Shyam_Wasankar_Resume.pdf` with your own resume PDF, keeping the same file name.
 - **Portrait:** replace `client/public/assets/portrait.jpg` and `portrait.webp` (4:5, e.g. 960×1200).
 
