@@ -31,9 +31,9 @@ export const profile = {
   linkedinLabel: 'linkedin.com/in/shyam-wasankar',
   // Replace client/public/Shyam_Wasankar_Resume.pdf with your latest resume (keep the file name).
   resume: `${import.meta.env.BASE_URL}Shyam_Wasankar_Resume.pdf`,
-  // Optional: put a portrait at client/public/assets/portrait.jpg and set this to 'assets/portrait.jpg'.
+  // Hero photo lives in client/public/assets/ (portrait.jpg + portrait.webp). Set to null to show the SW monogram.
   // While null, the hero shows the SW monogram composition instead of a photo.
-  portrait: null,
+  portrait: 'assets/portrait.jpg',
 };
 
 export const navLinks = [

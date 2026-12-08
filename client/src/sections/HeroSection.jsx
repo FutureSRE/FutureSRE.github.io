@@ -31,10 +31,19 @@ function Composition() {
         initial={reduce ? false : { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 28px 28px)' }}
         animate={{ clipPath: 'inset(0% 0% 0% 0% round 999px 999px 28px 28px)' }}
         transition={{ duration: 1.3, ease: EASE, delay: 0.2 }}
-        className="grain relative aspect-[4/5] overflow-hidden rounded-b-[28px] rounded-t-[999px] bg-[radial-gradient(120%_90%_at_30%_15%,#5C6E63_0%,#35463E_55%,#26332D_100%)]"
+        className="grain relative aspect-[4/5] overflow-hidden ring-1 ring-line rounded-b-[28px] rounded-t-[999px] bg-[radial-gradient(120%_90%_at_30%_15%,#5C6E63_0%,#35463E_55%,#26332D_100%)]"
       >
         {profile.portrait ? (
-          <img src={`${import.meta.env.BASE_URL}${profile.portrait}`} alt={profile.name} className="h-full w-full object-cover grayscale" loading="eager" />
+          <picture>
+            <source srcSet={`${import.meta.env.BASE_URL}${profile.portrait.replace(/\.jpe?g$/, '.webp')}`} type="image/webp" />
+            <img
+              src={`${import.meta.env.BASE_URL}${profile.portrait}`}
+              alt={`Portrait of ${profile.name}`}
+              width="960" height="1200"
+              className="h-full w-full object-cover object-top"
+              loading="eager" fetchPriority="high" decoding="async"
+            />
+          </picture>
         ) : (
           <>
             <svg viewBox="0 0 400 500" className="absolute inset-0 h-full w-full" aria-hidden="true">

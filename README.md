@@ -8,7 +8,7 @@ An elegant, editorial-style SRE & DevOps portfolio (ivory, sage and forest green
 
 ## ✨ Highlights
 
-- Asymmetric editorial hero ("Build. Monitor. Scale.") with a curved arch image frame. It shows an SW monogram until a portrait is added.
+- Asymmetric editorial hero ("Build. Monitor. Scale.") with a curved arch portrait frame (falls back to an SW monogram if `portrait` is null).
 - Professional highlights, About + focus panel, Experience timeline, Technical Expertise cards, the "Monitor → Detect → Diagnose → Recover → Improve" reliability loop, project cards with status labels, learning roadmap, education, contact
 - Restrained Framer Motion reveals; respects `prefers-reduced-motion`
 - Contact form with client + server validation, honeypot spam protection, rate limiting (Express) and loading/success/error states
@@ -77,7 +77,7 @@ All content lives in **`client/src/data/`**:
 
 - **Years of experience** are computed from `CAREER_START` (October 2023), so they stay consistent with the employment dates.
 - **Resume:** replace `client/public/Shyam_Wasankar_Resume.pdf` with your own resume PDF, keeping the same file name.
-- **Portrait:** see `client/public/assets/README.txt`.
+- **Portrait:** replace `client/public/assets/portrait.jpg` and `portrait.webp` (4:5, e.g. 960×1200).
 
 ## 🏗️ Production build
 
