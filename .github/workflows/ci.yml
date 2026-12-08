@@ -1,0 +1,113 @@
+name: Quality checks
+
+# Runs on pull requests and on demand, and is called by the deploy workflow
+# before every deployment, so a broken build never reaches the live site.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://futuresre.github.io
+
+jobs:
+  frontend:
+    name: Build & verify site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Production build
+        working-directory: client
+        env:
+          VITE_BASE: /
+          VITE_SITE_URL: ${{ vars.SITE_URL || env.SITE_URL }}
+          VITE_GITHUB_URL: https://github.com/${{ github.repository_owner }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          VITE_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
+        run: npm run build
+
+      - name: Verify build (files, SEO, JSON-LD, size budget, secrets)
+        env:
+          VITE_SITE_URL: ${{ vars.SITE_URL || env.SITE_URL }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+        run: node scripts/ci/verify-build.mjs client/dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-dist
+          path: client/dist
+          include-hidden-files: true
+          retention-days: 3
+
+  links:
+    name: Check internal links
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Link check (offline, internal links and assets only)
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --offline --no-progress --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
+          fail: true
+
+  lighthouse:
+    name: Lighthouse audit
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Run Lighthouse (performance, accessibility, best practices, SEO)
+        uses: treosh/lighthouse-ci-action@12.6.2
+        with:
+          staticDistDir: ./dist
+          configPath: ./.github/lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: false
+
+  api:
+    name: API smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Syntax check
+        run: find server -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Start API and test endpoints (health, validation, honeypot, CORS, headers, rate limit)
+        run: bash scripts/ci/smoke-api.sh

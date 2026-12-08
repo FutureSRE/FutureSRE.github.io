@@ -8,3 +8,6 @@ dist/
 .vscode/
 coverage/
 !client/.env.development
+
+# Personal project guide (local only)
+project-guide/
